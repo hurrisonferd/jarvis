@@ -371,6 +371,33 @@
         "SIMULATE"
       ],
       "proof": "PUBLIC_METADATA_ONLY_NO_CONTACT_NO_PRIVATE_REGISTRY"
+    },
+    {
+      "id": "daemon",
+      "label": "DAEMONOS",
+      "icon": "◉",
+      "class": "RECOVERY",
+      "order": 150,
+      "status": "RUNTIME HOLD",
+      "owner_label": "RavenOS",
+      "copy": "Background process supervision, heartbeat and recovery interface. No live provider or daemon status is currently verified.",
+      "packet_sections": [
+        "readiness",
+        "privacy",
+        "proof"
+      ],
+      "views": [
+        "STATUS: UNKNOWN",
+        "SUPERVISION",
+        "HEARTBEAT",
+        "RECOVERY",
+        "BOUNDARY"
+      ],
+      "actions": [
+        "READ",
+        "INSPECT"
+      ],
+      "proof": "STATIC PROJECTION ONLY"
     }
   ],
   "providers": {
