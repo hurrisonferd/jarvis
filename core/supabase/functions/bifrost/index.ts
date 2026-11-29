@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { daemonRequest, daemonEndpoint } from "./daemon-policy.mjs";
 
 const BASE = Deno.env.get("BIFROST_BASE") || "https://generativelanguage.googleapis.com";
 const MODEL = Deno.env.get("BIFROST_MODEL") || "gemini-2.0-flash";
@@ -45,6 +46,15 @@ Deno.serve(async(req:Request)=>{
   const declared=Number(req.headers.get("content-length")??0);if(declared>MAX_BODY_BYTES)return json(413,{ok:false,error:"REQUEST_TOO_LARGE"});
   const body=await req.json().catch(()=>null) as Record<string,unknown>|null;if(!body)return json(400,{ok:false,error:"INVALID_JSON"});
   const query=String(body.query??"").trim();if(!query)return json(400,{ok:false,error:"QUERY_REQUIRED"});if(query.length>MAX_QUERY_CHARS)return json(413,{ok:false,error:"QUERY_TOO_LARGE"});
+  if(body.mode==="daemon"){
+    try{
+      daemonRequest(query, MODEL, Deno.env.get("BIFROST_DAEMON_MODEL"), Deno.env.get("BIFROST_DAEMON_ENABLED"));
+      daemonEndpoint(BASE);
+    }catch{return json(400,{ok:false,error:"DAEMON_POLICY_REJECTED"});}
+    // No provider request until the existing owner verifies a durable atomic spending reservation.
+    return json(503,{ok:false,error:"DAEMON_BUDGET_ADMISSION_HOLD"});
+  }
+  if(body.mode!==undefined)return json(400,{ok:false,error:"UNKNOWN_MODE"});
   try{
     const r=await fetch(endpoint(),{method:"POST",headers:{"x-goog-api-key":KEY,"Content-Type":"application/json"},body:JSON.stringify(buildRequest(query))});
     if(!r.ok)return json(502,{ok:false,error:"UPSTREAM_REJECTED",provider_status:r.status});
